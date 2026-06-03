@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 数学学习助手</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ====== Sidebar Navigation ====== -->
+  <nav id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-logo">AI</span>
+      <h2 class="sidebar-title">数学学习助手</h2>
+    </div>
+
+    <ul class="nav-list" id="navList">
+      <li class="nav-item active" data-module="learning">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </span>
+        <span>学习模式</span>
+      </li>
+      <li class="nav-item" data-module="review">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </span>
+        <span>讲评模式</span>
+      </li>
+      <li class="nav-item" data-module="ddl">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </span>
+        <span>DDL 管理</span>
+      </li>
+      <li class="nav-item" data-module="pomodoro">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </span>
+        <span>番茄钟</span>
+      </li>
+      <li class="nav-item" data-module="profile">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        <span>认知风格</span>
+      </li>
+      <li class="nav-item" data-module="mistakes">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </span>
+        <span>SK 分析</span>
+      </li>
+      <li class="nav-item" data-module="api">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        </span>
+        <span>接口管理</span>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div id="dashboardMini" class="dashboard-mini"></div>
+      <span class="footer-text">v1.0 · 本地存储</span>
+    </div>
+  </nav>
+
+  <!-- ====== Main Content ====== -->
+  <main id="content" class="content">
+
+    <!-- ==================== Learning Module ==================== -->
+    <section id="module-learning" class="module active">
+      <div class="module-header">
+        <h1 class="module-title">学习模式</h1>
+        <p class="module-desc">考点先行 · 思路前置 · 答案后置 — 系统化掌握知识体系</p>
+        <div id="styleBadge" class="style-badge"></div>
+      </div>
+
+      <!-- 考点选择 -->
+      <div id="examSelector" class="exam-selector-wrap card fade-in"></div>
+
+      <div class="learning-input card fade-in">
+        <label class="input-label" for="learningTopic">输入要学习的知识版块</label>
+        <div class="input-row">
+          <input type="text" id="learningTopic" class="input-field" placeholder="例如：二次函数、三角函数、立体几何……" />
+          <button id="btnStartLearning" class="btn btn-primary">开始学习</button>
+        </div>
+      </div>
+
+      <div id="learningOutput" class="learning-output" style="display:none;">
+        <!-- 步骤进度条 -->
+        <div id="stepNav"></div>
+
+        <!-- Knowledge System -->
+        <div class="card learn-section" data-section="system">
+          <div class="section-header">
+            <span class="section-step">1</span>
+            <h3>知识体系</h3>
+            <span class="section-subtitle">考点概览 · 出题人视角</span>
+          </div>
+          <div class="section-body" id="knowledgeSystem">
+            <p class="placeholder-text">知识体系将在此展示……</p>
+          </div>
+        </div>
+
+        <!-- Problem Types & Methodology -->
+        <div class="card learn-section" data-section="types">
+          <div class="section-header">
+            <span class="section-step">2</span>
+            <h3>题型与方法论、变式</h3>
+            <span class="section-subtitle">解题框架 · 方法体系</span>
+          </div>
+          <div class="section-body" id="problemTypes">
+            <p class="placeholder-text">题型与方法论将在此展示……</p>
+          </div>
+        </div>
+
+        <!-- Semi-Independent Practice -->
+        <div class="card learn-section" data-section="practice1">
+          <div class="section-header">
+            <span class="section-step">3</span>
+            <h3>半独立练习 <span class="badge badge-choice">选填</span></h3>
+            <span class="section-subtitle">先想思路 · 再对答案</span>
+          </div>
+          <div class="section-body" id="semiPractice">
+            <p class="placeholder-text">选择题与填空题将在此展示……</p>
+          </div>
+        </div>
+
+        <!-- Full Independent Practice -->
+        <div class="card learn-section" data-section="practice2">
+          <div class="section-header">
+            <span class="section-step">4</span>
+            <h3>全独立练习 <span class="badge badge-app">应用题</span></h3>
+            <span class="section-subtitle">独立完成 · 按需查看解答</span>
+          </div>
+          <div class="section-body" id="fullPractice">
+            <p class="placeholder-text">应用题将在此展示……</p>
+          </div>
+        </div>
+
+        <!-- Common Mistakes -->
+        <div class="card learn-section" data-section="mistakes">
+          <div class="section-header">
+            <span class="section-step">5</span>
+            <h3>易错点 <span class="badge badge-warn">如有</span></h3>
+            <span class="section-subtitle">避坑指南</span>
+          </div>
+          <div class="section-body" id="commonMistakes">
+            <p class="placeholder-text">常见易错点将在此展示……</p>
+          </div>
+        </div>
+
+        <!-- Step navigation buttons -->
+        <div class="step-buttons">
+          <button id="btnStepPrev" class="btn btn-outline" style="display:none;">← 上一步</button>
+          <button id="btnStepNext" class="btn btn-primary">下一步：题型与方法论 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Review Module ==================== -->
+    <section id="module-review" class="module">
+      <div class="module-header">
+        <h1 class="module-title">讲评模式</h1>
+        <p class="module-desc">上传个人错题，深度分析答题思路与知识盲区</p>
+      </div>
+
+      <div class="review-input card fade-in">
+        <label class="input-label" for="reviewContent">粘贴或描述你的错题 / 答题过程</label>
+        <textarea id="reviewContent" class="input-textarea" placeholder="描述题目内容、你的答题思路和步骤……"></textarea>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:10px;">
+          <input type="file" id="reviewFileInput" class="input-file" accept="image/*,.pdf,.docx,.doc" />
+          <span style="font-size:12px;color:var(--gray-400);">支持图片、PDF、Word</span>
+        </div>
+        <button id="btnStartReview" class="btn btn-primary" style="margin-top:12px;">开始分析</button>
+      </div>
+
+      <!-- 印象库 -->
+      <div class="card fade-in">
+        <div class="section-header">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <h3 style="font-size:15px;font-weight:600;">印象库</h3>
+          <span style="font-size:12px;color:var(--gray-400);margin-left:4px;">— 持续积累的能力画像</span>
+        </div>
+        <div id="impressionSection">
+          <p class="placeholder-text">暂无印象记录。完成讲评后会自动积累。</p>
+        </div>
+      </div>
+
+      <div id="reviewOutput" class="review-output" style="display:none;">
+        <!-- Answer Approach -->
+        <div class="card review-section">
+          <div class="section-header">
+            <span class="section-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <h3>答题思路分析</h3>
+          </div>
+          <div class="section-body" id="answerAnalysis">
+            <p class="placeholder-text">框架清晰度、步骤完整性评估……</p>
+          </div>
+        </div>
+
+        <!-- Detail Check -->
+        <div class="card review-section">
+          <div class="section-header">
+            <span class="section-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+            <h3>细节检查</h3>
+          </div>
+          <div class="section-body" id="detailCheck">
+            <p class="placeholder-text">遗漏细节、计算错误检查……</p>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="card review-section">
+          <div class="section-header">
+            <span class="section-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+            <h3>总结</h3>
+          </div>
+          <div class="section-body" id="reviewSummary">
+            <p class="placeholder-text">题型判断、通用步骤、能力诊断……</p>
+          </div>
+        </div>
+
+        <!-- Targeted Practice -->
+        <div class="card review-section">
+          <div class="section-header">
+            <span class="section-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg></span>
+            <h3>针对性练习</h3>
+            <span style="font-size:12px;color:var(--gray-400);margin-left:4px;">基于薄弱点生成</span>
+          </div>
+          <div class="section-body" id="targetPractice">
+            <p class="placeholder-text">分析的薄弱点将在此生成针对性练习……</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DDL Module ==================== -->
+    <section id="module-ddl" class="module">
+      <div class="module-header">
+        <h1 class="module-title">DDL 管理</h1>
+        <p class="module-desc">四象限视图 · 按紧急情况排序 · 文件预处理</p>
+      </div>
+
+      <div class="card ddl-form fade-in">
+        <h3 class="card-title">添加任务</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="ddlTitle">任务标题</label>
+            <input type="text" id="ddlTitle" class="input-field" placeholder="期末考试复习" />
+          </div>
+          <div class="form-field">
+            <label for="ddlDeadline">截止时间</label>
+            <input type="datetime-local" id="ddlDeadline" class="input-field" />
+          </div>
+          <div class="form-field full-width">
+            <label for="ddlContent">任务内容</label>
+            <textarea id="ddlContent" class="input-textarea" placeholder="描述任务细节……" rows="2"></textarea>
+          </div>
+          <div class="form-field">
+            <label for="ddlQuadrant">所属象限</label>
+            <select id="ddlQuadrant" class="input-field">
+              <option value="urgent-important">🔴 紧急·重要</option>
+              <option value="not-urgent-important">🔵 不紧急·重要</option>
+              <option value="urgent-not-important">🟠 紧急·不重要</option>
+              <option value="not-urgent-not-important">⚪ 不紧急·不重要</option>
+            </select>
+          </div>
+          <div class="form-field full-width">
+            <label>上传相关文件 <span class="text-muted">（可选，用于预处理）</span></label>
+            <input type="file" id="ddlFile" class="input-file" />
+          </div>
+          <div class="form-actions full-width">
+            <button id="btnAddDdl" class="btn btn-primary">添加任务</button>
+            <button id="btnPreprocess" class="btn btn-outline">预处理资料</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-toggle">
+        <button class="toggle-btn active" data-view="quadrant">四象限视图</button>
+        <button class="toggle-btn" data-view="list">列表视图</button>
+      </div>
+
+      <div id="quadrantView" class="quadrant-grid">
+        <div class="quadrant urgent-important">
+          <h4 class="quadrant-title">紧急且重要</h4>
+          <div class="quadrant-list" data-quadrant="urgent-important"></div>
+        </div>
+        <div class="quadrant not-urgent-important">
+          <h4 class="quadrant-title">不紧急但重要</h4>
+          <div class="quadrant-list" data-quadrant="not-urgent-important"></div>
+        </div>
+        <div class="quadrant urgent-not-important">
+          <h4 class="quadrant-title">紧急但不重要</h4>
+          <div class="quadrant-list" data-quadrant="urgent-not-important"></div>
+        </div>
+        <div class="quadrant not-urgent-not-important">
+          <h4 class="quadrant-title">不紧急不重要</h4>
+          <div class="quadrant-list" data-quadrant="not-urgent-not-important"></div>
+        </div>
+      </div>
+
+      <div id="listView" class="ddl-list" style="display:none;"></div>
+    </section>
+
+    <!-- ==================== Pomodoro Module ==================== -->
+    <section id="module-pomodoro" class="module">
+      <div class="module-header">
+        <h1 class="module-title">番茄钟</h1>
+        <p class="module-desc">专注 25 分钟 · 每次完成养一条小鱼</p>
+      </div>
+
+      <div class="pomodoro-container">
+        <div class="card pomodoro-card fade-in">
+          <div class="pomodoro-mode" id="pomodoroMode">专注时间</div>
+          <div class="pomodoro-timer" id="pomodoroTimer">25:00</div>
+          <div class="pomodoro-controls">
+            <button id="btnPomodoroStart" class="btn btn-primary btn-lg">开始</button>
+            <button id="btnPomodoroPause" class="btn btn-outline btn-lg" disabled>暂停</button>
+            <button id="btnPomodoroReset" class="btn btn-ghost btn-lg">重置</button>
+          </div>
+          <div class="pomodoro-stats">
+            <span>今日专注：<strong id="todayFocus">0</strong> 分钟</span>
+            <span>总完成：<strong id="totalSessions">0</strong> 个番茄</span>
+          </div>
+        </div>
+
+        <div class="card fish-tank-card fade-in">
+          <h3 class="card-title">我的鱼缸 <span class="text-muted" id="fishCount">(0 条)</span></h3>
+          <div class="fish-tank" id="fishTank">
+            <div class="tank-water"></div>
+            <div class="tank-empty">每条小鱼代表 1 小时的专注<br/>开始专注来养鱼吧 🐟</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== API Module ==================== -->
+    <section id="module-api" class="module">
+      <div class="module-header">
+        <h1 class="module-title">接口管理</h1>
+        <p class="module-desc">配置 API 密钥与模型参数</p>
+      </div>
+
+      <div class="card api-form fade-in">
+        <div class="form-field">
+          <label for="apiProvider">API 提供商</label>
+          <select id="apiProvider" class="input-field">
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="custom">自定义</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="apiKey">API 密钥</label>
+          <div class="input-row">
+            <input type="password" id="apiKey" class="input-field" placeholder="sk-..." />
+            <button id="btnToggleKey" class="btn btn-ghost" aria-label="切换可见性">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="apiEndpoint">API 端点 <span class="text-muted">（可选）</span></label>
+          <input type="url" id="apiEndpoint" class="input-field" placeholder="https://api.openai.com/v1" />
+        </div>
+        <div class="form-field">
+          <label for="apiModel">模型 <button id="btnOpenModelPicker" class="btn btn-ghost btn-sm" style="font-size:12px;padding:2px 8px;">选择模型</button></label>
+          <input type="text" id="apiModel" class="input-field" placeholder="gpt-4o" />
+        </div>
+        <div class="form-actions">
+          <button id="btnSaveApi" class="btn btn-primary">保存配置</button>
+          <button id="btnTestApi" class="btn btn-outline">测试连接</button>
+          <span id="apiStatus" class="api-status"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Profile Module ==================== -->
+    <section id="module-profile" class="module">
+      <div id="profileContainer"></div>
+    </section>
+
+    <!-- ==================== Mistakes Module ==================== -->
+    <section id="module-mistakes" class="module">
+      <div id="mistakesContainer"></div>
+    </section>
+
+  </main>
+
+  <!-- ====== Model Picker Modal ====== -->
+  <div id="modelPickerOverlay" class="modal-overlay" style="display:none">
+    <div class="modal" id="modelPickerModal">
+      <div class="modal-header">
+        <h2>选择模型</h2>
+        <button id="btnCloseModelPicker" class="btn btn-ghost">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="model-tabs" id="modelTabs">
+        <button class="model-tab active" data-provider="all">全部</button>
+        <button class="model-tab" data-provider="openai">OpenAI</button>
+        <button class="model-tab" data-provider="anthropic">Anthropic</button>
+        <button class="model-tab" data-provider="deepseek">DeepSeek</button>
+        <button class="model-tab" data-provider="other">其他</button>
+      </div>
+      <div class="model-grid" id="modelGrid"></div>
+    </div>
+  </div>
+
+  <!-- Scripts (load order matters) -->
+  <script src="js/store.js"></script>
+  <script src="js/api-service.js"></script>
+  <script src="js/gsap-init.js"></script>
+  <script src="js/modules/learning.js"></script>
+  <script src="js/modules/review.js"></script>
+  <script src="js/modules/ddl.js"></script>
+  <script src="js/modules/pomodoro.js"></script>
+  <script src="js/modules/api.js"></script>
+  <script src="js/modules/volume.js"></script>
+  <script src="js/modules/history.js"></script>
+  <script src="js/modules/profile.js"></script>
+  <script src="js/modules/mistakes.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
