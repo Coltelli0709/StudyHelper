@@ -14,6 +14,7 @@ const ReviewModule = (() => {
   let els = {};
   let _lastReviewText = '';
   let _lastReviewTopic = '';
+  let _isLoading = false;
 
   /* ---- 工具 ---- */
   function _e(str) {
@@ -111,29 +112,8 @@ const ReviewModule = (() => {
   }
 
   /* ---- loading ---- */
-  function showLoading() {
-    els.outputContainer.style.display = 'block';
-    els.outputContainer.innerHTML = `
-      <div class="loading-card">
-        <div class="loading-spinner">
-          <span>🔍 分析中</span>
-          <span class="spinner-dot"></span>
-          <span class="spinner-dot"></span>
-          <span class="spinner-dot"></span>
-        </div>
-        <div class="loading-text">正在调用 API 分析答题过程…</div>
-      </div>
-      <div class="loading-card" style="margin-top:12px;">
-        <div class="skeleton skeleton-block"></div>
-        <div style="padding:12px 0;">
-          <div class="skeleton skeleton-line w80"></div>
-          <div class="skeleton skeleton-line w60"></div>
-          <div class="skeleton skeleton-line w40"></div>
-        </div>
-      </div>`;
-  }
-
   function showApiWarning() {
+    _isLoading = false;
     els.outputContainer.style.display = 'block';
     els.outputContainer.innerHTML = `
       <div class="api-warning-card">
@@ -143,6 +123,7 @@ const ReviewModule = (() => {
   }
 
   function showNetworkError(err) {
+    _isLoading = false;
     els.outputContainer.style.display = 'block';
     els.outputContainer.innerHTML = `
       <div class="api-warning-card" style="background:#fef2f2;border-color:#fca5a5;">
@@ -314,6 +295,7 @@ const ReviewModule = (() => {
 
   /* ---- 开始分析 ---- */
   async function startReview() {
+    if (_isLoading) return; /* 防止重复 */
     const text = els.reviewInput.value.trim();
     if (!text) {
       els.reviewInput.focus();
@@ -321,15 +303,35 @@ const ReviewModule = (() => {
       setTimeout(() => { els.reviewInput.style.borderColor = ''; }, 1500);
       return;
     }
+    _isLoading = true;
     store.set('lastReviewText', text);
     _lastReviewText = text;
 
     if (!ApiService.isConfigured()) {
+      _isLoading = false;
       showApiWarning();
       return;
     }
 
-    showLoading();
+    /* 完全重置输出区域 */
+    els.outputContainer.style.display = 'block';
+    els.outputContainer.innerHTML = `<div class="loading-card">
+      <div class="loading-spinner">
+        <span>🔍 分析中</span>
+        <span class="spinner-dot"></span>
+        <span class="spinner-dot"></span>
+        <span class="spinner-dot"></span>
+      </div>
+      <div class="loading-text">正在调用 API 分析答题过程…</div>
+    </div>
+    <div class="loading-card" style="margin-top:12px;">
+      <div class="skeleton skeleton-block"></div>
+      <div style="padding:12px 0;">
+        <div class="skeleton skeleton-line w80"></div>
+        <div class="skeleton skeleton-line w60"></div>
+        <div class="skeleton skeleton-line w40"></div>
+      </div>
+    </div>`;
 
     const messages = buildPrompt(text);
 
@@ -340,8 +342,10 @@ const ReviewModule = (() => {
         clean = clean.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
       }
       const data = JSON.parse(clean);
+      _isLoading = false;
       renderContent(data);
     } catch (err) {
+      _isLoading = false;
       console.error('[Review] API error:', err);
       showNetworkError(err);
     }

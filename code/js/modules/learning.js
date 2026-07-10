@@ -14,6 +14,7 @@ const LearningModule = (() => {
   let _topic = '';
   let _exam = '';
   let _currentStep = 0;
+  let _isLoading = false;
 
   /* ---- 工具 ---- */
   function _e(str) {
@@ -109,31 +110,8 @@ ${styleNote}`
     ];
   }
 
-  /* ---- loading -- */
-  function showLoading(target) {
-    const el = target || els.outputContainer;
-    el.style.display = 'block';
-    el.innerHTML = `
-      <div class="loading-card">
-        <div class="loading-spinner">
-          <span>🤔 思考中</span>
-          <span class="spinner-dot"></span>
-          <span class="spinner-dot"></span>
-          <span class="spinner-dot"></span>
-        </div>
-        <div class="loading-text">正在调用 API 生成「${_topic}」的学习内容…</div>
-      </div>
-      <div class="loading-card" style="margin-top:12px;">
-        <div class="skeleton skeleton-block"></div>
-        <div style="padding:12px 0;">
-          <div class="skeleton skeleton-line w80"></div>
-          <div class="skeleton skeleton-line w60"></div>
-          <div class="skeleton skeleton-line w40"></div>
-        </div>
-      </div>`;
-  }
-
   function showApiWarning(customMsg) {
+    _isLoading = false;
     els.outputContainer.style.display = 'block';
     els.outputContainer.innerHTML = `
       <div class="api-warning-card">
@@ -474,6 +452,7 @@ ${styleNote}`
 
   /* ---- 开始学习（核心入口）---- */
   async function startLearning() {
+    if (_isLoading) return; /* 防止重复点击 */
     const topic = els.topicInput.value.trim();
     if (!topic) {
       els.topicInput.focus();
@@ -482,16 +461,35 @@ ${styleNote}`
       return;
     }
     _topic = topic;
+    _isLoading = true;
     store.set('lastTopic', topic);
 
     /* 检查 API 配置 */
     if (!ApiService.isConfigured()) {
+      _isLoading = false;
       showApiWarning();
       return;
     }
 
-    /* 显示 loading */
-    showLoading();
+    /* 显示 loading（完全重置输出区域） */
+    els.outputContainer.style.display = 'block';
+    els.outputContainer.innerHTML = `<div class="loading-card">
+      <div class="loading-spinner">
+        <span>🤔 思考中</span>
+        <span class="spinner-dot"></span>
+        <span class="spinner-dot"></span>
+        <span class="spinner-dot"></span>
+      </div>
+      <div class="loading-text">正在调用 API 生成「${topic}」的学习内容…</div>
+    </div>
+    <div class="loading-card" style="margin-top:12px;">
+      <div class="skeleton skeleton-block"></div>
+      <div style="padding:12px 0;">
+        <div class="skeleton skeleton-line w80"></div>
+        <div class="skeleton skeleton-line w60"></div>
+        <div class="skeleton skeleton-line w40"></div>
+      </div>
+    </div>`;
 
     const examLabel = (EXAMS.find(e => e.id === _exam) || EXAMS[0]).label;
     const messages = buildPrompt(topic, examLabel);
@@ -504,8 +502,10 @@ ${styleNote}`
         clean = clean.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
       }
       const data = JSON.parse(clean);
+      _isLoading = false;
       renderContent(data);
     } catch (err) {
+      _isLoading = false;
       console.error('[Learning] API error:', err);
       showNetworkError(err);
     }

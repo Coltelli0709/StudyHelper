@@ -122,11 +122,44 @@ const HistoryModule = (() => {
     });
     _listEl.innerHTML = html;
 
-    /* Bind delete events */
+    /* Bind delete events + navigation on item click */
     _listEl.querySelectorAll('.hl-delete').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         deleteEntry(btn.dataset.id);
         e.stopPropagation();
+      });
+    });
+
+    /* Click on item body → restore the record */
+    _listEl.querySelectorAll('.hl-item').forEach((item, idx) => {
+      item.addEventListener('click', (e) => {
+        if (e.target.closest('.hl-delete')) return;
+        const entry = [..._entries].reverse()[idx];
+        if (!entry) return;
+
+        toggle(); /* close panel */
+
+        if (entry.type === 'learning') {
+          /* 提取主题，跳转后自动填充并触发学习 */
+          const topic = (entry.title || '').replace(/^学习：/, '').trim();
+          if (topic && typeof App !== 'undefined') {
+            App.navigateTo('learning');
+            /* 等导航完成后再填充 */
+            setTimeout(() => {
+              const input = document.getElementById('learningTopic');
+              if (input) {
+                input.value = topic;
+                document.getElementById('btnStartLearning')?.click();
+              }
+            }, 100);
+          }
+        } else if (entry.type === 'review') {
+          const target = 'review';
+          if (typeof App !== 'undefined') App.navigateTo(target);
+          /* review 只导航过去，内容需用户重新输入 */
+        } else if (entry.type === 'pomodoro') {
+          if (typeof App !== 'undefined') App.navigateTo('pomodoro');
+        }
       });
     });
   }
